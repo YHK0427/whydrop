@@ -4,6 +4,8 @@
 
 This guide walks through every part of whydrop on your own machine: install it, watch the dashboard, cause a drop on purpose, read the verdict, then turn on precision mode to see the TCP and UDP protocol at work. Every screenshot is a real recording: the laptop ones from a Windows 11 laptop on 2026-11-27, the others from the [public demo](https://yhk0427.github.io/whydrop/) (three days on a home server, addresses hidden).
 
+**Video:** [whydrop-laptop-demo.mp4](https://github.com/YHK0427/whydrop/releases/download/v0.6.3/whydrop-laptop-demo.mp4) (95 s, no sound) shows sections 2 to 5 on a real laptop: clone, install, start, switch Wi-Fi off, open the drop.
+
 1. [What you need](#1-what-you-need)
 2. [Install and start](#2-install-and-start)
 3. [The first minute on the dashboard](#3-the-first-minute-on-the-dashboard)
