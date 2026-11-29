@@ -14,7 +14,9 @@ uv run playwright install chromium && uv run pytest -q -m ui tests/ui   # 실제
 uv run whydrop agent                              # 이 기기에서 기본 모드
 ```
 
-Python 3.11~3.14. agent, 프로브, reflector는 표준 라이브러리만 쓰고, 대시보드만 FastAPI를 더해요. 계속 그렇게 유지해 주세요. 새 런타임 의존성에는 확실한 이유가 필요해요.
+uv 없이는 README처럼 만든 venv에서 `pip install pytest httpx` 다음 `python -m pytest -q`예요(Windows는 `.venv\Scripts\pip`, `.venv\Scripts\python`, Linux와 macOS는 `.venv/bin/…`).
+
+Python 3.11~3.15. agent, 프로브, reflector는 표준 라이브러리만 쓰고, 대시보드만 FastAPI를 더해요. 계속 그렇게 유지해 주세요. 새 런타임 의존성에는 확실한 이유가 필요해요.
 
 ## 규칙 바꾸기
 

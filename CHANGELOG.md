@@ -4,6 +4,16 @@ All notable changes. The format follows [Keep a Changelog](https://keepachangelo
 
 ## [Unreleased]
 
+## [0.6.4] - 2026-11-29
+
+### Added
+- Python 3.15 is supported and tested in CI.
+- macOS: the default route and the router are found (`route -n get default`), so basic mode can run there from source. Not yet tried on a real Mac; no Wi-Fi details there yet.
+
+### Changed
+- Docker Desktop / WSL refusal message: points to the native Quick start instead of `pipx install whydrop` (whydrop isn't on PyPI).
+- Docs: the usage guide has Linux/macOS commands for precision mode on one laptop, full paths for every command, the full demo video, and why a Wi-Fi-off test ends as "This device dropped"; the README links the guide and both videos; ROADMAP refreshed, with two gaps raised by a reader (a lasting 2× slowdown gets no label; the router's management side vs its forwarding).
+
 ## [0.6.3] - 2026-11-27
 
 ### Fixed

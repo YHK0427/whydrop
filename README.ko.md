@@ -2,7 +2,7 @@
 
 # 와이파이 탓일까, 공유기 탓일까, 통신사 탓일까 — 그리고 패킷에는 무슨 일이 있었을까?
 
-[![ci](https://github.com/YHK0427/whydrop/actions/workflows/ci.yml/badge.svg)](https://github.com/YHK0427/whydrop/actions/workflows/ci.yml) ![license](https://img.shields.io/badge/license-MIT-blue) ![python](https://img.shields.io/badge/python-3.11–3.14-blue)
+[![ci](https://github.com/YHK0427/whydrop/actions/workflows/ci.yml/badge.svg)](https://github.com/YHK0427/whydrop/actions/workflows/ci.yml) ![license](https://img.shields.io/badge/license-MIT-blue) ![python](https://img.shields.io/badge/python-3.11–3.15-blue)
 
 whydrop은 집 인터넷을 위한 셀프호스트 블랙박스예요. TCP와 UDP로 1초마다 확인하기 때문에 3초짜리 끊김도 잡도록 만들었고, 끊길 때마다 경로의 **어디서** 끊겼는지, **원인**과 그 **판단 근거가 된 측정값**, 그 측정으로 배제한 원인, 그동안 TCP와 UDP가 무엇을 했는지 알려 줘요.
 
@@ -30,7 +30,7 @@ whydrop은 집 인터넷을 위한 셀프호스트 블랙박스예요. TCP와 UD
 
 **처음이라면 단계별 사용법부터 보세요:** [docs/usage.ko.md](https://github.com/YHK0427/whydrop/blob/main/docs/usage.ko.md). 실제 스크린샷으로 화면마다 설명해요. 설치, 일부러 끊김 만들기, 판정 읽기, 노트북 한 대로 정밀 모드를 켜서 TCP/UDP 프로토콜 보기까지요.
 
-**노트북·데스크톱에서 (Windows, Linux, Docker 없이).** Git과 Python 3.11~3.14가 필요해요.
+**노트북·데스크톱에서 (Windows, Linux, macOS, Docker 없이).** Git과 Python 3.11~3.15가 필요해요.
 
 Windows (PowerShell):
 
@@ -49,7 +49,9 @@ python3 -m venv .venv && .venv/bin/pip install '.[web]'
 .venv/bin/whydrop agent
 ```
 
-같은 컴퓨터에서 <http://127.0.0.1:8790/>을 여세요(이 컴퓨터에서는 토큰이 필요 없어요). 동작을 보려면 **2분 테스트 시작**을 누르고 와이파이를 10초쯤 꺼 보세요. 끊김과 그 판정이 대시보드에 나타나요. Ctrl+C로 멈추고, 기록은 `./whydrop-data`에 남아요. macOS에서는 아직 돌려 보지 않았어요.
+Debian이나 Ubuntu에서는 `python3 -m venv`에 `sudo apt install python3-venv`가 필요해요. Ubuntu 22.04의 `python3`은 3.10이라서 `python3.12`를 설치해 그걸 쓰세요.
+
+같은 컴퓨터에서 <http://127.0.0.1:8790/>을 여세요(이 컴퓨터에서는 토큰이 필요 없어요). 동작을 보려면 **2분 테스트 시작**을 누르고 와이파이를 10초쯤 꺼 보세요. 끊김과 그 판정이 대시보드에 나타나요. Ctrl+C로 멈추고, 기록은 `./whydrop-data`에 남아요. macOS에서는 Linux 명령을 쓰세요. 실제 Mac에서는 아직 돌려 보지 않았고, 와이파이 정보는 읽지 않아요. 모든 단계는 스크린샷·영상([노트북](https://github.com/YHK0427/whydrop/releases/download/v0.6.3/whydrop-laptop-demo.mp4), [전체 데모](https://github.com/YHK0427/whydrop/releases/download/v0.6.3/whydrop-demo.mp4))과 함께 [사용법 문서](https://github.com/YHK0427/whydrop/blob/main/docs/usage.ko.md)에 있어요.
 
 **늘 켜진 Linux 서버에서 (Docker).** whydrop이 원래 사는 곳이에요. 연결을 24시간 지켜봐요. Windows/macOS의 Docker Desktop과 WSL에서는 일부러 시작하지 않아요(내 네트워크가 아니라 VM의 네트워크를 재게 되니까요). 거기서는 위 방법을 쓰세요.
 
@@ -159,10 +161,12 @@ docker compose exec whydrop whydrop nat-test
 | Linux (Docker, 호스트 네트워크) | ✓ | ✓ | ✓ (`iw`) |
 | Linux (소스에서: `pip install '.[web]'`) | ✓ | ✓ | ✓ |
 | Windows (직접 설치, 소스에서) | ✓ | ✓ (`TCP_INFO` 없음) | ✓ (`netsh`, 영어 또는 한국어. 다른 언어는 연결 여부와 AP만 봐요) |
+| macOS (소스에서, Linux 명령) | 될 것으로 보지만 실제 Mac에서는 아직 시험 안 함 | 될 것으로 봄(`TCP_INFO` 없음) | — (아직) |
+| macOS (소스에서, Linux 명령) | 될 것으로 보지만 실제 Mac에서는 아직 시험 안 함 | 될 것으로 봄(`TCP_INFO` 없음) | — (아직) |
 | Docker Desktop / WSL | 일부러 거부 | — | — |
 | 라즈베리 파이와 다른 arm64 / armv7 | 릴리스 때 이미지를 빌드하고 에뮬레이션으로 smoke 시험, 실기기에서는 아직 시험 안 함 | | |
 
-"✓"는 CI에서 돌거나 실제 기기(와이파이에 연결된 Linux 홈서버, Windows 노트북)에서 돌려 본 것이에요. 정밀 모드는 loopback의 실제 reflector 프로세스를 상대로, 손실·멈춤·리셋을 주입해 끝에서 끝까지 시험했어요. 인터넷 너머의 reflector로 도는 것은 아직 남아 있어요.
+"✓"는 CI에서 돌거나 실제 기기(와이파이에 연결된 Linux 홈서버, Windows 노트북)에서 돌려 본 것이에요. 정밀 모드는 loopback의 실제 reflector 프로세스를 상대로, 손실·멈춤·리셋을 주입해 끝에서 끝까지 시험했고, 홈서버에서 클라우드 VM의 reflector를 상대로 며칠 동안 돌렸어요([데모](https://yhk0427.github.io/whydrop/)가 그 기록이에요).
 
 ## 어떻게 만들었나
 

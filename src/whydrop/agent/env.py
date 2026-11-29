@@ -11,8 +11,8 @@ from typing import Literal
 from whydrop.agent.probes import host_net
 from whydrop.agent.proc import run_cmd
 
-VM_MESSAGE = ("This measures a VM's network, not yours. Run it on a Linux host, or natively on Windows with "
-              "`pipx install whydrop` (not inside WSL2).")
+VM_MESSAGE = ("This measures a VM's network, not yours. Run it natively instead (README, Quick start: a venv on "
+              "Windows, Linux or macOS), or in Docker on a Linux host with network_mode: host.")
 _NOT_ISP = [ipaddress.ip_network(n) for n in ("10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16", "100.64.0.0/10",
                                               "127.0.0.0/8")]
 _NOT_ISP_HOSTS = {"100.100.100.100", "127.0.0.11"}

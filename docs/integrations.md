@@ -2,7 +2,7 @@
 
 # Prometheus, Grafana and Home Assistant
 
-whydrop keeps its own dashboard, but its state and alerts plug into the tools a homelab already runs. Everything below uses the dashboard token (`docker compose exec whydrop cat /data/ui-token`) and the address the dashboard listens on (`8790` by default; replace `WHYDROP_IP` below with it). If you reach it by a hostname rather than an IP, add that name to `web.allowed_hosts` in `whydrop.toml`.
+whydrop keeps its own dashboard, but its state and alerts plug into the tools a homelab already runs. Everything below uses the dashboard token (`docker compose exec whydrop cat /data/ui-token`; run from source, it is `whydrop-data/ui-token`, and nothing on 127.0.0.1 itself needs it) and the address the dashboard listens on (`8790` by default; replace `WHYDROP_IP` below with it). If you reach it by a hostname rather than an IP, add that name to `web.allowed_hosts` in `whydrop.toml`.
 
 ## Prometheus
 

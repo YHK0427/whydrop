@@ -14,7 +14,9 @@ uv run playwright install chromium && uv run pytest -q -m ui tests/ui   # the da
 uv run whydrop agent                              # basic mode on this machine
 ```
 
-Python 3.11–3.14. The agent, the probes and the reflector use the standard library only; the dashboard adds FastAPI. Please keep it that way — a new runtime dependency needs a strong reason.
+Without uv, in a venv made as in the README: `pip install pytest httpx` then `python -m pytest -q` (Windows: `.venv\Scripts\pip`, `.venv\Scripts\python`; Linux and macOS: `.venv/bin/…`).
+
+Python 3.11–3.15. The agent, the probes and the reflector use the standard library only; the dashboard adds FastAPI. Please keep it that way — a new runtime dependency needs a strong reason.
 
 ## Changing a rule
 

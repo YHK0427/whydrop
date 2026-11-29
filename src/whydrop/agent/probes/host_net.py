@@ -36,6 +36,15 @@ def parse_windows_route(text: str) -> tuple[str | None, str | None]:
     return gw, m.group(2)
 
 
+def parse_darwin_route(text: str) -> tuple[str | None, str | None]:
+    """macOS `route -n get default` → (gateway or None for point-to-point, interface name)."""
+    f = dict(re.findall(r"^\s*(gateway|interface):\s*(\S+)", text, re.M))
+    if "interface" not in f:
+        return None, None
+    gw = f.get("gateway")
+    return (gw if gw and re.fullmatch(r"\d+\.\d+\.\d+\.\d+", gw) else None), f["interface"]
+
+
 async def default_route() -> tuple[str | None, str | None]:
     if sys.platform.startswith("linux"):
         try:
@@ -47,6 +56,12 @@ async def default_route() -> tuple[str | None, str | None]:
         try:
             out = await run_cmd("route", "print", "-4", "0.0.0.0", timeout_s=5)
             return parse_windows_route(out.decode("utf-8", "replace"))
+        except (OSError, asyncio.TimeoutError):
+            return None, None
+    if sys.platform == "darwin":
+        try:
+            out = await run_cmd("route", "-n", "get", "default", timeout_s=5)
+            return parse_darwin_route(out.decode("utf-8", "replace"))
         except (OSError, asyncio.TimeoutError):
             return None, None
     return None, None

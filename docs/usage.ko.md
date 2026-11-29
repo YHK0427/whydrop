@@ -2,9 +2,9 @@
 
 [English](usage.md)
 
-이 문서는 whydrop을 내 컴퓨터에서 처음부터 끝까지 써 보는 순서예요. 설치하고, 대시보드를 보고, 일부러 끊김을 만들고, 판정을 읽고, 마지막에 정밀 모드를 켜서 TCP와 UDP 프로토콜이 실제로 오가는 걸 확인해요. 스크린샷은 모두 실제 기록이에요. 노트북 화면은 2026-11-27 Windows 11 노트북에서, 나머지는 [공개 데모](https://yhk0427.github.io/whydrop/)(홈서버 3일 기록, 주소 가림)에서 찍었어요.
+이 문서는 whydrop을 내 컴퓨터에서 처음부터 끝까지 써 보는 순서예요. 설치하고, 대시보드를 보고, 일부러 끊김을 만들고, 판정을 읽고, 마지막에 정밀 모드를 켜서 TCP와 UDP 프로토콜이 실제로 오가는 걸 확인해요. 스크린샷은 모두 실제 기록이에요. 노트북 화면은 2026-11-27 Windows 11 노트북에서, 정밀 모드의 지금 화면은 7.2절의 노트북 한 대 구성에서, 나머지는 [공개 데모](https://yhk0427.github.io/whydrop/)(홈서버 3일 기록, 주소 가림)에서 찍었어요.
 
-**영상:** [whydrop-laptop-demo.mp4](https://github.com/YHK0427/whydrop/releases/download/v0.6.3/whydrop-laptop-demo.mp4)(95초, 소리 없음)에서 2~5장을 실제 노트북으로 보여 줘요. 클론, 설치, 실행, Wi-Fi 끄기, 끊김 열기까지예요.
+**영상**(소리 없음): [whydrop-laptop-demo.mp4](https://github.com/YHK0427/whydrop/releases/download/v0.6.3/whydrop-laptop-demo.mp4)(95초)에서 2~5장을 실제 노트북으로 보여 줘요. 클론, 설치, 실행, Wi-Fi 끄기, 끊김 열기까지예요. [whydrop-demo.mp4](https://github.com/YHK0427/whydrop/releases/download/v0.6.3/whydrop-demo.mp4)(2분 39초)는 실제 3일 기록으로 대시보드를 둘러봐요. 정밀 모드와 NAT 타임아웃도 나와요.
 
 1. [준비물](#1-준비물)
 2. [설치하고 실행하기](#2-설치하고-실행하기)
@@ -21,10 +21,10 @@
 
 ## 1. 준비물
 
-- **기본 모드**(2~6장, 9장): 확인하고 싶은 인터넷에 연결된 컴퓨터 한 대, Git, Python 3.11~3.14. 그 밖엔 필요 없어요. 계정도, 서버도, 설정도요.
+- **기본 모드**(2~6장, 9장): 확인하고 싶은 인터넷에 연결된 컴퓨터 한 대, Git, Python 3.11~3.15. 그 밖엔 필요 없어요. 계정도, 서버도, 설정도요.
 - **정밀 모드**(7~8장): 여기에 **reflector**가 더 필요해요. agent와 자체 UDP·TCP 프로토콜로 주고받는 작은 whydrop 프로세스예요. 내 회선을 *재려면* 인터넷 건너편(저렴한 VPS, 무료 등급이면 충분)에 있어야 하고, *프로토콜이 도는 걸 보기만* 하려면 같은 노트북에서 띄워도 돼요(7.2절).
 
-Windows(직접 설치)와 Linux에서 확인했어요. macOS에서는 아직 돌려 보지 않았어요. Docker는 늘 켜진 Linux 서버용이에요. Windows/macOS의 Docker Desktop과 WSL에서는 일부러 시작하지 않아요. 내 네트워크가 아니라 VM의 가상 네트워크를 재게 되니까요.
+Windows(직접 설치)와 Linux에서 확인했어요. macOS에서는 Linux 명령을 쓰세요. 돌 것으로 보지만 실제 Mac에서는 아직 돌려 보지 않았고, 와이파이 정보는 읽지 않아요. Docker는 늘 켜진 Linux 서버용이에요. Windows/macOS의 Docker Desktop과 WSL에서는 일부러 시작하지 않아요. 내 네트워크가 아니라 VM의 가상 네트워크를 재게 되니까요.
 
 ## 2. 설치하고 실행하기
 
@@ -44,6 +44,8 @@ git clone https://github.com/YHK0427/whydrop && cd whydrop
 python3 -m venv .venv && .venv/bin/pip install '.[web]'
 .venv/bin/whydrop agent
 ```
+
+Debian이나 Ubuntu에서는 `python3 -m venv`에 `python3-venv` 패키지가 필요해요(`sudo apt install python3-venv`). Ubuntu 22.04의 `python3`은 3.10이라서 `python3.12`를 설치해 그걸 쓰세요.
 
 `.[web]`은 대시보드(FastAPI, uvicorn)를 같이 설치해요. agent, 프로브, reflector 자체는 Python 표준 라이브러리만 써요.
 
@@ -102,6 +104,8 @@ whydrop이 원래 사는 곳인 **늘 켜진 Linux 서버**에서는 Docker로 �
 ![Windows 노트북에서 테스트하는 중(영어 화면): "Wi-Fi is down right now (17 s so far)", 경로가 와이파이에서 끊김](media/usage/laptop-wifi-down.png)
 
 **약 15초 늦게 나타나는 이유.** whydrop은 1초 단위 판단을 실제보다 약 14초 늦게 해요. 일부러요. 늦게라도 돌아온 응답은 길이 살아 있었다는 증거라서, 늦은 응답을 다 기다린 뒤에야 "잃었다"고 판단해요. 그래서 느렸을 뿐인 순간을 끊김으로 잘못 기록하지 않아요. 제목의 초는 실제 시작부터 세요("17초째").
+
+와이파이를 끄고 몇 초 지나면 Windows가 컴퓨터의 기본 경로도 지워서 **이 기기**도 빨갛게 바뀌어요. 그래서 아래 끝난 끊김은 "이 기기가 … 동안 끊겼어요"라고 나와요. 끊김 이름은 끊긴 구간 중 가장 가까운 것을 따르고, 원인("와이파이 문제")은 whydrop이 기록한 와이파이 연결 끊김에서 나와요.
 
 와이파이가 돌아오면 **최근 끊김**에 길이, 끊긴 구간, 추정 원인, "내 테스트" 표시와 함께 나타나요.
 
@@ -177,7 +181,20 @@ $env:WHYDROP_REFLECTOR = "127.0.0.1"
 .venv\Scripts\whydrop agent
 ```
 
-Linux에서는 `export WHYDROP_SECRET=$(cat /tmp/whydrop-secret)`처럼 바꾸고 `.venv/bin/whydrop`을 쓰면 돼요.
+**Linux나 macOS에서는** 터미널 1:
+
+```sh
+.venv/bin/python -c "import secrets; print(secrets.token_hex(32))" > /tmp/whydrop-secret
+export WHYDROP_SECRET=$(cat /tmp/whydrop-secret)
+.venv/bin/whydrop reflector --host 127.0.0.1
+```
+
+터미널 2:
+
+```sh
+export WHYDROP_SECRET=$(cat /tmp/whydrop-secret) WHYDROP_REFLECTOR=127.0.0.1
+.venv/bin/whydrop agent
+```
 
 이제 agent가 `mode=precision`을 출력해요. **지금** 페이지의 패킷 손실에 업로드/다운로드 범례가 생기고 **TCP 연결** 칸이 초록으로 채워져요(3장 스크린샷이 이 상태예요). **프로토콜**을 여세요.
 
@@ -195,7 +212,7 @@ reflector를 인터넷 건너편 컴퓨터에서 돌리세요. VPS에 올리는 
 
 ![데모의 NAT 타임아웃: UDP는 90~120초 뒤 잊음(keepalive 70초 이하), TCP는 300~600초 뒤(240초 이하)](media/usage/nat.ko.png)
 
-**NAT 테스트 실행**을 누르세요(agent가 도는 동안 터미널에서 `whydrop nat-test`도 돼요. `--udp-only`, `--tcp-only`, `--max-delay N`). 모든 지연을 동시에 재서 전체 시간은 가장 긴 지연만큼 걸려요. 정밀 모드에서, reflector가 **NAT 건너편**에 있어야 해요. 노트북 한 대(7.2절)에서는 사이에 NAT가 없어서 모든 지연이 그냥 살아남아요.
+**NAT 테스트 실행**을 누르세요(agent가 도는 동안 다른 터미널에서 같은 `WHYDROP_SECRET`과 `WHYDROP_REFLECTOR`를 설정하고 `.venv\Scripts\whydrop nat-test`를 실행해도 돼요. `--udp-only`, `--tcp-only`, `--max-delay N`). 모든 지연을 동시에 재서 전체 시간은 가장 긴 지연만큼 걸려요. 정밀 모드에서, reflector가 **NAT 건너편**에 있어야 해요. 노트북 한 대(7.2절)에서는 사이에 NAT가 없어서 모든 지연이 그냥 살아남아요.
 
 ## 9. 내 네트워크
 
@@ -226,7 +243,7 @@ lang = "ko"            # 또는 "en"
 - `http://127.0.0.1:8790/api/isp-report?format=json` — 통신사 보고서의 숫자
 - `http://127.0.0.1:8790/api/metrics` — Prometheus 지표. Grafana와 Home Assistant 설정은 [연동 문서](integrations.ko.md)에 있어요
 
-**그 밖의 명령:**
+**그 밖의 명령**(`whydrop` 폴더에서. Windows는 `.venv\Scripts\whydrop`, Linux와 macOS는 `.venv/bin/whydrop`):
 
 | 명령 | 하는 일 |
 |---|---|
@@ -245,10 +262,10 @@ lang = "ko"            # 또는 "en"
 
 | 보이는 것 | 할 일 |
 |---|---|
-| `whydrop refuses to start in a VM-backed Docker` | Docker Desktop이나 WSL에서 돌린 거예요. 2장 방법으로 하세요 |
-| pip가 `requires a different Python` | Python 3.11~3.14를 쓰세요. 예: `py -3.13 -m venv .venv` |
+| `This measures a VM's network, not yours` | Docker Desktop이나 WSL에서 돌린 거예요. 2장 방법으로 하세요 |
+| pip가 `requires a different Python` | Python 3.11~3.15를 쓰세요. 예: `py -3.13 -m venv .venv`(Linux는 `python3.12 -m venv .venv`) |
 | `dashboard off: can't listen on 127.0.0.1:8790` | 다른 프로그램이 포트를 쓰고 있어요. `$env:WHYDROP_WEB_BIND = "127.0.0.1:8791"`(Linux는 `export …`)로 바꾸고 다시 시작하세요 |
-| 대시보드가 토큰을 물어봐요 | 127.0.0.1이 아니라 네트워크 주소로 연 경우예요. 토큰은 `whydrop-data/ui-token`에 있어요 |
+| 대시보드가 토큰을 물어봐요 | `WHYDROP_WEB_BIND`를 네트워크 주소로 바꾸고 127.0.0.1이 아니라 그 주소로 연 경우에만 그래요. 토큰은 `whydrop-data/ui-token`에 있어요 |
 | "네트워크를 확인하고 있어요…"가 한동안 계속돼요 | self-check는 최대 30초쯤 걸리고, 네트워크가 바뀌면 다시 돌아요 |
 | 끊김이 시작되고 15초쯤 뒤에 나타나요 | 정상이에요. 4장을 보세요 |
 | 다른 언어 Windows에서 와이파이 세부 정보가 없어요 | 신호와 AP는 영어·한국어 `netsh`에서 읽어요. 다른 언어에서도 연결/끊김은 나와요 |

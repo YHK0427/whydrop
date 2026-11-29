@@ -2,7 +2,7 @@
 
 # Is it your Wi-Fi, your router, or your ISP — and what happened to the packets?
 
-[![ci](https://github.com/YHK0427/whydrop/actions/workflows/ci.yml/badge.svg)](https://github.com/YHK0427/whydrop/actions/workflows/ci.yml) ![license](https://img.shields.io/badge/license-MIT-blue) ![python](https://img.shields.io/badge/python-3.11–3.14-blue)
+[![ci](https://github.com/YHK0427/whydrop/actions/workflows/ci.yml/badge.svg)](https://github.com/YHK0427/whydrop/actions/workflows/ci.yml) ![license](https://img.shields.io/badge/license-MIT-blue) ![python](https://img.shields.io/badge/python-3.11–3.15-blue)
 
 whydrop is a self-hosted black box for a home connection. It probes every second over TCP and UDP, so it is built to catch even 3-second drops, and for each drop it tells you **where** on the path it broke, the **cause**, the **measurements that back it** and the causes they rule out, and what TCP and UDP did meanwhile.
 
@@ -30,7 +30,7 @@ Other verdicts: a line drop in the ISP segment, Wi-Fi, the cable, the router, a 
 
 **New here? [The step-by-step guide](https://github.com/YHK0427/whydrop/blob/main/docs/usage.md)** walks through every screen with real screenshots: install, cause a drop on purpose, read the verdict, and run precision mode on one laptop to watch the TCP/UDP protocol.
 
-**On a laptop or desktop (Windows, Linux; no Docker).** Needs Git and Python 3.11 to 3.14.
+**On a laptop or desktop (Windows, Linux, macOS; no Docker).** Needs Git and Python 3.11 to 3.15.
 
 Windows (PowerShell):
 
@@ -49,7 +49,9 @@ python3 -m venv .venv && .venv/bin/pip install '.[web]'
 .venv/bin/whydrop agent
 ```
 
-Open <http://127.0.0.1:8790/> on the same machine (no token needed there). To see it work, press **Start a 2-minute test** and turn Wi-Fi off for about 10 seconds: the drop and its verdict show up on the dashboard. Ctrl+C stops it; the recording stays in `./whydrop-data`. macOS hasn't been tried yet.
+On Debian or Ubuntu, `python3 -m venv` needs `sudo apt install python3-venv`; Ubuntu 22.04's `python3` is 3.10, so install `python3.12` and use it instead.
+
+Open <http://127.0.0.1:8790/> on the same machine (no token needed there). To see it work, press **Start a 2-minute test** and turn Wi-Fi off for about 10 seconds: the drop and its verdict show up on the dashboard. Ctrl+C stops it; the recording stays in `./whydrop-data`. On macOS use the Linux commands; it has not been tried on a real Mac yet, and Wi-Fi details aren't read there. Every step, with screenshots and videos ([laptop](https://github.com/YHK0427/whydrop/releases/download/v0.6.3/whydrop-laptop-demo.mp4), [full demo](https://github.com/YHK0427/whydrop/releases/download/v0.6.3/whydrop-demo.mp4)), is in the [usage guide](https://github.com/YHK0427/whydrop/blob/main/docs/usage.md).
 
 **On an always-on Linux server (Docker).** This is where whydrop is meant to live, watching the connection around the clock. Docker Desktop on Windows/macOS and WSL are refused on purpose (they would measure their VM's network, not yours); use the steps above there.
 
@@ -159,10 +161,12 @@ Everything stays on your machine. whydrop never collects your Wi-Fi name; access
 | Linux (Docker, host network) | ✓ | ✓ | ✓ (`iw`) |
 | Linux (from source: `pip install '.[web]'`) | ✓ | ✓ | ✓ |
 | Windows (native, from source) | ✓ | ✓ (no `TCP_INFO`) | ✓ (`netsh`, English or Korean; other languages: associated or not, and which AP) |
+| macOS (from source, Linux commands) | expected to work, not yet tried on a real Mac | expected (no `TCP_INFO`) | — (not yet) |
+| macOS (from source, Linux commands) | expected to work, not yet tried on a real Mac | expected (no `TCP_INFO`) | — (not yet) |
 | Docker Desktop / WSL | refused on purpose | — | — |
 | Raspberry Pi and other arm64 / armv7 | images are built and smoke-tested under emulation on release; not yet tried on hardware | | |
 
-"✓" means it runs in CI or was run on a real machine (a Linux home server on Wi-Fi, a Windows laptop). Precision mode is tested end to end against a real reflector process over loopback, with injected loss, stalls and resets; a run against a reflector across the internet is still to come.
+"✓" means it runs in CI or was run on a real machine (a Linux home server on Wi-Fi, a Windows laptop). Precision mode is tested end to end against a real reflector process over loopback, with injected loss, stalls and resets, and it has run for days from the home server against a reflector on a cloud VM (the [demo](https://yhk0427.github.io/whydrop/) is that recording).
 
 ## How this was built
 
