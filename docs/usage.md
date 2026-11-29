@@ -2,9 +2,9 @@
 
 [한국어](usage.ko.md)
 
-This guide walks through every part of whydrop on your own machine: install it, watch the dashboard, cause a drop on purpose, read the verdict, then turn on precision mode to see the TCP and UDP protocol at work. Every screenshot is a real recording: the laptop ones from a Windows 11 laptop on 2026-11-27, the others from the [public demo](https://yhk0427.github.io/whydrop/) (three days on a home server, addresses hidden).
+This guide walks through every part of whydrop on your own machine: install it, watch the dashboard, cause a drop on purpose, read the verdict, then turn on precision mode to see the TCP and UDP protocol at work. Every screenshot is a real recording: the laptop ones from a Windows 11 laptop on 2026-11-27, the precision-mode Now page from the one-laptop setup in section 7.2, the others from the [public demo](https://yhk0427.github.io/whydrop/) (three days on a home server, addresses hidden).
 
-**Video:** [whydrop-laptop-demo.mp4](https://github.com/YHK0427/whydrop/releases/download/v0.6.3/whydrop-laptop-demo.mp4) (95 s, no sound) shows sections 2 to 5 on a real laptop: clone, install, start, switch Wi-Fi off, open the drop.
+**Videos** (no sound): [whydrop-laptop-demo.mp4](https://github.com/YHK0427/whydrop/releases/download/v0.6.3/whydrop-laptop-demo.mp4) (95 s) shows sections 2 to 5 on a real laptop: clone, install, start, switch Wi-Fi off, open the drop. [whydrop-demo.mp4](https://github.com/YHK0427/whydrop/releases/download/v0.6.3/whydrop-demo.mp4) (2 min 39 s) tours the dashboard on three days of real recordings, precision mode and NAT timeouts included.
 
 1. [What you need](#1-what-you-need)
 2. [Install and start](#2-install-and-start)
@@ -21,10 +21,10 @@ This guide walks through every part of whydrop on your own machine: install it, 
 
 ## 1. What you need
 
-- **Basic mode** (sections 2 to 6, 9): one computer on the connection you want to watch, Git, and Python 3.11 to 3.14. Nothing else: no account, no server, no configuration.
+- **Basic mode** (sections 2 to 6, 9): one computer on the connection you want to watch, Git, and Python 3.11 to 3.15. Nothing else: no account, no server, no configuration.
 - **Precision mode** (sections 7 and 8): also a **reflector**, a small whydrop process the agent talks to over its own UDP and TCP protocol. To *measure* your line it has to be on the other side of the internet (a cheap VPS; a free tier is enough). To *see the protocol work* it can run on the same laptop (section 7.2).
 
-Windows (native) and Linux are tested. macOS hasn't been tried yet. Docker is for always-on Linux servers; Docker Desktop on Windows/macOS and WSL are refused on purpose, because they would measure their VM's virtual network instead of yours.
+Windows (native) and Linux are tested. On macOS use the Linux commands; it should run but hasn't been tried on a real Mac, and Wi-Fi details aren't read there. Docker is for always-on Linux servers; Docker Desktop on Windows/macOS and WSL are refused on purpose, because they would measure their VM's virtual network instead of yours.
 
 ## 2. Install and start
 
@@ -44,6 +44,8 @@ git clone https://github.com/YHK0427/whydrop && cd whydrop
 python3 -m venv .venv && .venv/bin/pip install '.[web]'
 .venv/bin/whydrop agent
 ```
+
+On Debian or Ubuntu, `python3 -m venv` needs the `python3-venv` package (`sudo apt install python3-venv`), and Ubuntu 22.04's `python3` is 3.10: install `python3.12` and use it instead.
 
 `.[web]` installs the dashboard (FastAPI, uvicorn). The agent, the probes and the reflector themselves use only Python's standard library.
 
@@ -102,6 +104,8 @@ You don't have to wait for your internet to fail to see whydrop work:
 ![During the test on a Windows laptop: "Wi-Fi is down right now (17 s so far)", the path broken at Wi-Fi](media/usage/laptop-wifi-down.png)
 
 **Why it appears about 15 s late.** whydrop decides each second about 14 s after it happened, on purpose: a probe that comes back late still proves the path worked, so it waits for late replies before it calls anything lost. That is why a slow-but-working moment isn't reported as an outage. The headline then counts from the real start ("17 s so far").
+
+A few seconds after Wi-Fi goes off, Windows also removes the computer's default route, so **This device** turns red too. That is why the finished drop below says "This device dropped": a drop is named after the nearest hop that went down, while its cause ("Wi-Fi problem") comes from the Wi-Fi disconnect whydrop recorded.
 
 When Wi-Fi comes back, the drop appears under **Recent drops** with its length, the hops that were down, the likely cause and the "Your test" tag.
 
@@ -177,7 +181,20 @@ $env:WHYDROP_REFLECTOR = "127.0.0.1"
 .venv\Scripts\whydrop agent
 ```
 
-On Linux the same with `export WHYDROP_SECRET=$(cat /tmp/whydrop-secret)` and `.venv/bin/whydrop`.
+**On Linux or macOS**, terminal 1:
+
+```sh
+.venv/bin/python -c "import secrets; print(secrets.token_hex(32))" > /tmp/whydrop-secret
+export WHYDROP_SECRET=$(cat /tmp/whydrop-secret)
+.venv/bin/whydrop reflector --host 127.0.0.1
+```
+
+terminal 2:
+
+```sh
+export WHYDROP_SECRET=$(cat /tmp/whydrop-secret) WHYDROP_REFLECTOR=127.0.0.1
+.venv/bin/whydrop agent
+```
 
 The agent now prints `mode=precision`. On **Now**, packet loss gets its upload/download legend and the **TCP connection** lane fills in green (the screenshot in section 3 is this setup). Open **Protocol**:
 
@@ -195,7 +212,7 @@ Routers and firewalls forget a connection that stays silent for too long, and ap
 
 ![NAT timeouts from the demo: UDP forgotten after 90–120 s (keepalive 70 s or less), TCP after 300–600 s (keepalive 240 s or less)](media/usage/nat.png)
 
-Press **Run NAT test** (or run `whydrop nat-test` in a terminal while the agent runs; `--udp-only`, `--tcp-only`, `--max-delay N`). All delays run in parallel, so the full test takes as long as its longest delay. It needs precision mode with a reflector **across a NAT**: on one laptop (7.2) there's no NAT in between, so every delay simply survives.
+Press **Run NAT test** (or run `.venv\Scripts\whydrop nat-test` in another terminal while the agent runs, with the same `WHYDROP_SECRET` and `WHYDROP_REFLECTOR` set there; `--udp-only`, `--tcp-only`, `--max-delay N`). All delays run in parallel, so the full test takes as long as its longest delay. It needs precision mode with a reflector **across a NAT**: on one laptop (7.2) there's no NAT in between, so every delay simply survives.
 
 ## 9. My network
 
@@ -226,7 +243,7 @@ An alert is sent when a drop is final (80 s after it ends; 130 s when Wi-Fi, the
 - `http://127.0.0.1:8790/api/isp-report?format=json` — the ISP report's numbers
 - `http://127.0.0.1:8790/api/metrics` — Prometheus metrics; Grafana and Home Assistant setups in [integrations](integrations.md)
 
-**Other commands:**
+**Other commands** (from the `whydrop` folder; on Windows `.venv\Scripts\whydrop`, on Linux and macOS `.venv/bin/whydrop`):
 
 | Command | What it does |
 |---|---|
@@ -245,10 +262,10 @@ An alert is sent when a drop is final (80 s after it ends; 130 s when Wi-Fi, the
 
 | What you see | What to do |
 |---|---|
-| `whydrop refuses to start in a VM-backed Docker` | You ran it in Docker Desktop or WSL. Use the steps in section 2 instead |
-| `requires a different Python` from pip | Use Python 3.11 to 3.14, e.g. `py -3.13 -m venv .venv` |
+| `This measures a VM's network, not yours` | You ran it in Docker Desktop or WSL. Use the steps in section 2 instead |
+| `requires a different Python` from pip | Use Python 3.11 to 3.15, e.g. `py -3.13 -m venv .venv` (Linux: `python3.12 -m venv .venv`) |
 | `dashboard off: can't listen on 127.0.0.1:8790` | Something else uses the port. Set `$env:WHYDROP_WEB_BIND = "127.0.0.1:8791"` (Linux: `export …`) and start again |
-| The dashboard asks for a token | You opened it through a network address rather than 127.0.0.1. The token is in `whydrop-data/ui-token` |
+| The dashboard asks for a token | Only if you set `WHYDROP_WEB_BIND` to a network address and opened it through that address rather than 127.0.0.1. The token is in `whydrop-data/ui-token` |
 | "Checking your network…" for a while | The self-check takes up to ~30 s, and it runs again after the network changes |
 | A drop shows up ~15 s after it started | Expected: see section 4 |
 | No Wi-Fi details on Windows in another language | Signal and AP are read from `netsh` in English and Korean; other languages still get connected/disconnected |

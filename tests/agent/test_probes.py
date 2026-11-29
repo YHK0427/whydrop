@@ -228,6 +228,21 @@ ppp0\t00000000\t00000000\t0001\t0\t0\t0\t00000000\t0\t0\t0
 WIN_ONLINK = WINDOWS_ROUTE.replace("192.0.2.1    ", "On-link      ")
 
 
+DARWIN_ROUTE = """   route to: default
+destination: default
+       mask: default
+    gateway: 192.0.2.1
+  interface: en0
+      flags: <UP,GATEWAY,DONE,STATIC,PRCLONING,GLOBAL>
+"""
+
+
+def test_host_net_parses_macos_route():
+    assert host_net.parse_darwin_route(DARWIN_ROUTE) == ("192.0.2.1", "en0")
+    assert host_net.parse_darwin_route(DARWIN_ROUTE.replace("192.0.2.1", "utun3")) == (None, "en0")
+    assert host_net.parse_darwin_route("route: writing to routing socket: not in table") == (None, None)
+
+
 def test_host_net_point_to_point_and_onlink():
     assert host_net.parse_linux_route(PTP_ROUTE) == (None, "ppp0")
     assert host_net.parse_windows_route(WIN_ONLINK) == (None, "192.0.2.50")

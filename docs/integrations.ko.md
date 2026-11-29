@@ -2,7 +2,7 @@
 
 # Prometheus, Grafana, Home Assistant
 
-whydrop은 자체 대시보드가 있지만, 상태와 알림을 홈랩에서 이미 쓰는 도구에 붙일 수 있어요. 아래 예시는 모두 대시보드 토큰(`docker compose exec whydrop cat /data/ui-token`)과 대시보드가 듣는 주소(기본 포트 `8790`, 아래 `WHYDROP_IP` 자리에 넣으세요)를 써요. IP가 아니라 호스트 이름으로 접속한다면 그 이름을 `whydrop.toml`의 `web.allowed_hosts`에 넣으세요.
+whydrop은 자체 대시보드가 있지만, 상태와 알림을 홈랩에서 이미 쓰는 도구에 붙일 수 있어요. 아래 예시는 모두 대시보드 토큰(`docker compose exec whydrop cat /data/ui-token`. 소스에서 돌리면 `whydrop-data/ui-token`이고, 127.0.0.1에서 직접 열 때는 필요 없어요)과 대시보드가 듣는 주소(기본 포트 `8790`, 아래 `WHYDROP_IP` 자리에 넣으세요)를 써요. IP가 아니라 호스트 이름으로 접속한다면 그 이름을 `whydrop.toml`의 `web.allowed_hosts`에 넣으세요.
 
 ## Prometheus
 
